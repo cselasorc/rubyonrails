@@ -1,0 +1,35 @@
+# Utiliza la versión estable más reciente de Ruby sobre Debian Bookworm
+FROM ruby:3.3-bookworm
+
+# Evita interrupciones por prompts interactivos durante la instalación de paquetes
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Instalar dependencias básicas y añadir el repositorio oficial de PostgreSQL para la versión 18
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    ca-certificates \
+    gnupg \
+    && mkdir -p /etc/apt/keyrings \
+    && curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /etc/apt/keyrings/postgresql.gpg \
+    && echo "deb [signed-by=/etc/apt/keyrings/postgresql.gpg] http://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list
+
+# Instalar postgresql-client-18, Node.js y herramientas de compilación
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    postgresql-client-18 \
+    git \
+    openssh-client \
+    build-essential \
+    libvips \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# 💡 CONFIGURACIÓN CLAVE PARA PERMISOS DE GEMAS CON KEEP-ID:
+# Creamos estas rutas globales y les damos permisos universales para que, 
+# sin importar qué UID asigne Podman, Ruby pueda escribir el caché inicial.
+RUN mkdir -p /usr/local/bundle && chmod -R 777 /usr/local/bundle
+
+# Configurar el directorio de trabajo
+WORKDIR /workspace
+
+# Instalar Rails directamente en el sistema del contenedor
+RUN gem install rails

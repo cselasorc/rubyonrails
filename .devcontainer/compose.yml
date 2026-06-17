@@ -1,0 +1,37 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Containerfile
+    # 💡 Simplificado: Esto mapea tu usuario de WSL de manera directa y limpia
+    userns_mode: "keep-id"
+    volumes:
+      - ..:/workspace:cached
+    environment:
+      # Cuando Rails arranca usando una DATABASE_URL, la gema interna de PostgreSQL intenta resolver el host db. Bajo Docker Compose esto funciona de inmediato, pero en Podman Compose (modo rootless), la resolución de nombres DNS internos entre contenedores a veces falla durante el handshake inicial si se le pasa una URL cruda con el protocolo postgresql://, provocando que el servidor web (puma) rechace la conexión o devuelva el error de "Connection refused" apuntando a la IP de la interfaz virtual de Podman (10.89.x.x).
+      # - DATABASE_URL=postgresql://miusuario:12345678@db:5432/development_db
+      - RAILS_ENV=development
+    command: sleep infinity
+    depends_on:
+      - db
+    ports:
+      - "3000:3000"
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    # Mantenemos esto para que funcione sin fricción en Podman Rootless
+    userns_mode: "keep-id:uid=999,gid=999"
+    environment:
+      POSTGRES_USER: miusuario
+      POSTGRES_PASSWORD: 12345678
+      POSTGRES_DB: development_db
+    ports:
+      - "5432:5432"
+    volumes:
+      # 💡 CAMBIO CRUCIAL: Eliminamos el "/data" del final para adaptarnos a Postgres 18+
+      - postgres18-20260616:/var/lib/postgresql:Z
+
+volumes:
+  postgres18-20260616:
+    name: postgres18-20260616

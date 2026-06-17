@@ -1,0 +1,33 @@
+{
+    "name": "Ruby on Rails & Postgres 18 Dev Environment",
+    "dockerComposeFile": "compose.yml",
+    "service": "app",
+    "workspaceFolder": "/workspace",
+    // 💡 Quitamos "remoteUser" y "updateRemoteUserUID" para evitar conflictos con Podman Rootless
+    "forwardPorts": [
+        3000,
+        5432
+    ],
+    "portsAttributes": {
+        "3000": {
+            "label": "Rails Server",
+            "onAutoForward": "notify"
+        },
+        "5432": {
+            "label": "PostgreSQL 18 Database",
+            "onAutoForward": "ignore"
+        }
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "sleistner.vscode-fileutils",
+                "humao.rest-client",
+                "yzhang.markdown-all-in-one",
+                "rebornix.Ruby",
+                "castwide.solargraph",
+                "hrand1005.hyperclick"
+            ]
+        }
+    }
+}
