@@ -1,0 +1,5 @@
+[user]
+	name = Cruz Rosales
+	email = crosalesc@gmail.com
+[credential]
+	helper = "!f() { /workspace/.vscode-server/bin/8b640eef5a6c6089c029249d48efa5c99adf7d51/node /tmp/vscode-remote-containers-be34273c-0135-46ac-b26c-4dd4dbb0b219.js git-credential-helper $*; }; f"
